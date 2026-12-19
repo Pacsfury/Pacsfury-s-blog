@@ -4,7 +4,8 @@ const tagClasses = {
     'Long Text': 'blog-tag-long-text',
     'Gravel': 'blog-tag-gravel',
     'Not that long': 'blog-tag-not-that-long',
-    'Announcement': 'blog-tag-announcement'
+    'Announcement': 'blog-tag-announcement',
+    'Bolt': 'blog-tag-bolt'
 };
 
 const iframeStyles = `
@@ -64,6 +65,58 @@ const iframeStyles = `
             font-size: 0.9em;
             font-weight: 600;
             border: 2px solid #0f172a;
+        }
+        pre {
+            margin: 1.5rem 0;
+            padding: 1.25rem;
+            overflow-x: auto;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 3px solid #0f172a;
+            box-shadow: 6px 6px 0px #facc15;
+        }
+        pre code {
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            border: 0;
+            font-size: 0.95em;
+            font-weight: 400;
+        }
+        .compiler-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            padding: 0.25rem;
+        }
+        .compiler-flow div {
+            flex: 0 0 auto;
+            padding: 0.65rem 0.85rem;
+            background: #facc15;
+            border: 3px solid #0f172a;
+            box-shadow: 3px 3px 0 #0f172a;
+            font-weight: 800;
+            text-align: center;
+        }
+        .compiler-flow span {
+            flex: 0 0 auto;
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+        @media (max-width: 700px) {
+            .compiler-flow {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .compiler-flow span {
+                transform: rotate(90deg);
+                text-align: center;
+                height: 1.35rem;
+                line-height: 1.35rem;
+            }
         }
         blockquote {
             background: #f8fafc;

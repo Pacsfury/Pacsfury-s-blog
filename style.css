@@ -108,6 +108,10 @@ body {
     background: #c6ffa9;
 }
 
+.blog-tag-bolt {
+    background: #fde68a;
+}
+
 .back-link {
     color: var(--text-primary);
     text-decoration: none;

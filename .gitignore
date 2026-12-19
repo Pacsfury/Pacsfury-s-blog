@@ -1,0 +1,2 @@
+# ignore .md blogs if they are still unfinished:
+_*.md

@@ -338,19 +338,12 @@ function init() {
         });
     }
 
-    // search for posts
-    document.getElementById('search-button').addEventListener('click', () => {
-        const tagInput = document.getElementById('search-input').value.trim().toLowerCase()
-        searchForPosts(tagInput)
+    // Search from the form so mouse, touch, and Enter use the same path.
+    document.getElementById('search-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const tagInput = document.getElementById('search-input').value.trim().toLowerCase();
+        searchForPosts(tagInput);
     });
-
-    // press enter
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            const tagInput = document.getElementById('search-input').value.trim().toLowerCase()
-            searchForPosts(tagInput)
-        }
-    })
 
     // reset the view after searching
     document.getElementById('reset-view').addEventListener('click', () => {

@@ -1,38 +1,33 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <title>Pacsfury's Blog</title>
-        <meta name="description" content="">
+        <meta name="description" content="Browse Pacsfury's blog posts and search by tag.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <div id="search-container">
-            <h2><label for="search-input">Search for a post by tags</label></h2>
-            <input type="text" id="search-input" placeholder="Announcement">
-            <button id="search-button">Search</button>
+        <main>
+        <section id="search-container" aria-labelledby="search-heading">
+            <h2 id="search-heading"><label for="search-input">Search for a post by tags</label></h2>
+            <form id="search-form" role="search">
+                <input type="search" id="search-input" placeholder="Announcement">
+                <button type="submit" id="search-button">Search</button>
+                <button type="button" id="reset-view">Reset</button>
+                <div id="random-post-container">
+                    <button type="button" id="random-post">Read a random post</button>
+                </div>
+            </form>
+        </section>
 
-            <button id="reset-view">Reset</button>
+        <section id="blog-container" aria-label="Blog posts"></section>
+        </main>
 
-            <!--
-            This has nothing to do with the search.
-            I'm just doing it to cheat the display into rendering the button below the search
-            instead of to the right of it
-            -->
-            <div id="random-post-container">
-                <button id="random-post">Read a random post</button>
-            </div>
-        </div>
-
-
-        <div id="blog-container"></div>
-
+        <noscript>This page requires JavaScript to browse the blog posts.</noscript>
         <script type="module" src="menu.js"></script>
     </body>
 </html>
-
-
 

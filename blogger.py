@@ -19,7 +19,7 @@ if len(sys.argv) < 2:
 
 # If not being run in the right directory
 if not os.path.exists("blogs.json"):
-    print("Blogger is intended to be ran in the blogs directory."
+    print("Blogger is intended to be run in the blogs directory. "
         "Please cd into that directory and then rerun Blogger.")
     sys.exit(1)
 
@@ -72,12 +72,15 @@ if len(sys.argv) == 3 and sys.argv[1] == "remove":
     if remove_post(post_id):
         print("Successfully removed post.")
         print("Would you like to run the needed git actions? [Y/n]")
-        if input().lower() in ["y", '']:
+        if input().strip().lower() in agrees:
             run_git_actions(f"removed post: {post_id}")
             print("Successfully ran git actions! Your changes should be saved.")
             sys.exit(0)
         else:
-            print("Understood. The suggested next steps are to run `git add blogs.json`, `git commit -m 'removed post'`, and `git push`")
+            print(f"Understood. "
+                  f"The suggested next steps are to run `git add blogs.json`, "
+                  f"`git commit -m 'removed post: {post_id}'`, and `git push`"
+            )
             sys.exit(0)
     else:
         print("No post with that ID exists — "
@@ -97,7 +100,7 @@ if len(sys.argv) == 2 and sys.argv[1] == "edit":
 def open_in_editor(text):
     editor = os.environ.get("EDITOR", "nano")  # respect $EDITOR, fall back to nano
 
-    with tempfile.NamedTemporaryFile(suffix=".tmp", mode="w", delete=False) as f:
+    with tempfile.NamedTemporaryFile(suffix=".tmp", mode="w", delete=False, encoding='utf-8') as f:
         f.write(text)
         tmp_path = f.name
 
@@ -140,8 +143,8 @@ if os.path.getsize(given_file) == 0:
 
 # if extension isn't .md
 # we let the user choose to keep going, however, because extensions are just a construct.
-if not Path(given_file).suffix == ".md":
-    print("Looks like you didn't pass in a markdown file."
+if not Path(given_file).suffix.lower() == ".md":
+    print("Looks like you didn't pass in a markdown file. "
           "Are you sure you want to use this file? File: ", given_file)
     if input("Are you sure? [Y/n] ").strip().lower() not in agrees:
         sys.exit(0)
@@ -179,7 +182,8 @@ content   = get_html(given_file)
 if post_id == "":
     print("Something went wrong when processing your post ID."); sys.exit(1)
 
-# TODO: filter out duplicate tags (which, once again, no sane user would ever sabotage themselves with)
+# Remove duplicates, although no same man would add duplicate tags.
+tags = list(dict.fromkeys(tags))
 
 post = {
     "id": post_id,
@@ -192,7 +196,7 @@ post = {
 blogs_content = read_blogs()
 
 # TODO: we should just do this in a loop;
-# It's stupid to throw away all of the other data just from one bad piece.
+#   It's stupid to throw away all of the other data just from one bad piece.
 if any(b["title"] == given_title for b in blogs_content["blogs"]):
     print("A post already exists with that title. Please choose a different one.")
     sys.exit(1)
@@ -213,9 +217,12 @@ write_to_blogs(blogs_content)
 
 print("Successfully uploaded post!")
 
-print("Would you like to run the needed git actions? [y/n]")
-if input().lower() in ["y", '']:
+print("Would you like to run the needed git actions? [Y/n]")
+if input().strip().lower() in agrees:
     run_git_actions(f"added post: {given_title}")
     print("Successfully ran git actions! Your post should be live now.")
 else:
-    print("Understood. The suggested next steps are to run `git add blogs.json`, `git commit -m 'added post'`, and `git push`")
+    print(
+        f"Understood. The suggested next steps are to run",
+        f" `git add blogs.json`, `git commit -m 'added post: {given_title}'`, and `git push`"
+    )

@@ -15,7 +15,25 @@ agrees = ["y", "yes", '']
 
 # guard clauses
 if len(sys.argv) < 2:
-    print("No file specified — please specify a file to transpile."); sys.exit(1)
+    print("No file specified — please specify a file to transpile. Type 'help' to get a help message.")
+    sys.exit(1)
+
+
+def print_help_message():
+    print("""
+Blogger is a CLI to manipulate (upload, remove, edit) blog posts.
+Below is a rough and brief guide of Blogger's usage. 
+You can see a more thorough overview here: https://github.com/Pacsfury/Pacsfury-s-blog/blob/main/blogger.md
+    
+|> to upload a post: blogger <file.md>
+|> to remove a post: blogger remove <post_id>
+|> to edit a post: blogger edit <post_id>
+    """)
+
+
+if sys.argv[1] == "help":
+    print_help_message()
+    sys.exit(0)
 
 # If not being run in the right directory
 if not os.path.exists("blogs.json"):

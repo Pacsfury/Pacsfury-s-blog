@@ -163,9 +163,16 @@ def get_id_from_title(title):
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
+# This will become the default title
+filename = Path(given_file).stem
+
 # gather information
-given_title = input("What would you like to title this post?\n~> ")
+given_title = input(f"What would you like to title this post? (default: {filename})\n~> ")
 tags        = input("List the tags you would like to attach, separated by a comma (type 'n' to skip tags).\n~> ")
+
+# If the user just hits enter, then we use the default title
+if given_title.strip() == "":
+    given_title = filename
 
 if tags.lower() == "n":
     tags = []

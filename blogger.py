@@ -1,30 +1,48 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 from datetime import date
-from pathlib import Path
+from pathlib  import Path
 
 import markdown
+
+# If the user responds with any of these, they will be treated as a yes.
+agrees = ["y", "yes", '']
 
 # guard clauses
 if len(sys.argv) < 2:
     print("No file specified — please specify a file to transpile."); sys.exit(1)
 
+# If not being run in the right directory
+if not os.path.exists("blogs.json"):
+    print("Blogger is intended to be run in the blogs directory. "
+        "Please cd into that directory and then rerun Blogger.")
+    sys.exit(1)
+
+
+def run_git_actions(message):
+    subprocess.run(["git", "add", "blogs.json"])
+    subprocess.run(["git", "commit", "-m", message])
+    subprocess.run(["git", "push"])
+
 
 def read_blogs():
-    with open("blogs.json", "r") as r:
+    with open("blogs.json", "r", encoding="utf-8") as r:
         return json.load(r)
 
 
 def write_to_blogs(blogs):
-    with open("blogs.json", "w") as w:
+    with open("blogs.json", "w", encoding="utf-8") as w:
         json.dump(blogs, w, indent=2)
+
 
 def blogs_has_post(post_id):
     return any(b["id"] == post_id for b in read_blogs()["blogs"])
+
 
 def remove_post(post_id):
     blogs_content = read_blogs()
@@ -32,15 +50,17 @@ def remove_post(post_id):
     # ask for confirmation if the post exists
     if blogs_has_post(post_id):
         confirmation = input(f"Are you sure you want to remove {post_id}? [Y/n] ").lower()
-        if confirmation not in ["y", ""]:
-            sys.exit(1)
+        if confirmation not in agrees:
+            sys.exit(0)
 
-    kept = [b for b in blogs_content["blogs"] if b["id"] != post_id]
+    # There's no need for an else branch here.
+    # If the post doesn't exist, there's nothing to delete, and thus the function returns false.
+
+    kept    = [b for b in blogs_content["blogs"] if b["id"] != post_id]
     removed = len(blogs_content["blogs"]) - len(kept)
 
     if removed:
-        blogs_content["blogs"] = kept
-        write_to_blogs(blogs_content)
+        blogs_content["blogs"] = kept; write_to_blogs(blogs_content)
         return True
     else:
         return False
@@ -48,9 +68,20 @@ def remove_post(post_id):
 
 # blogger remove <post>
 if len(sys.argv) == 3 and sys.argv[1] == "remove":
-    if remove_post(sys.argv[2]):
-        print("Successfully removed post. Remember to commit your changes!")
-        sys.exit(0)
+    post_id = sys.argv[2]
+    if remove_post(post_id):
+        print("Successfully removed post.")
+        print("Would you like to run the needed git actions? [Y/n]")
+        if input().strip().lower() in agrees:
+            run_git_actions(f"removed post: {post_id}")
+            print("Successfully ran git actions! Your changes should be saved.")
+            sys.exit(0)
+        else:
+            print(f"Understood. "
+                  f"The suggested next steps are to run `git add blogs.json`, "
+                  f"`git commit -m 'removed post: {post_id}'`, and `git push`"
+            )
+            sys.exit(0)
     else:
         print("No post with that ID exists — "
               "consider checking your spelling, and remember this searches by ID, not title.")
@@ -58,19 +89,24 @@ if len(sys.argv) == 3 and sys.argv[1] == "remove":
 
 if len(sys.argv) == 2 and sys.argv[1] == "remove":
     print("Please specify a post ID to remove.")
+    sys.exit(1)
+
+if len(sys.argv) == 2 and sys.argv[1] == "edit":
+    print("Please specify a post ID to edit.")
+    sys.exit(1)
 
 
 # opens up a text editor so the user can edit the given text — to be used in edit_post
 def open_in_editor(text):
     editor = os.environ.get("EDITOR", "nano")  # respect $EDITOR, fall back to nano
 
-    with tempfile.NamedTemporaryFile(suffix=".tmp", mode="w", delete=False) as f:
+    with tempfile.NamedTemporaryFile(suffix=".tmp", mode="w", delete=False, encoding='utf-8') as f:
         f.write(text)
         tmp_path = f.name
 
     try:
         subprocess.run([editor, tmp_path], check=True)
-        with open(tmp_path) as f:
+        with open(tmp_path, encoding="utf-8") as f:
             return f.read()
     finally:
         os.unlink(tmp_path)
@@ -83,25 +119,21 @@ def edit_post(post_id):
         sys.exit(1)
 
     blogs_content = read_blogs()
-    target_post = next(b for b in blogs_content["blogs"] if b["id"] == post_id)
+    target_post   = next(b for b in blogs_content["blogs"] if b["id"] == post_id)
 
     original_content = target_post["content"]
-
     new_content = open_in_editor(original_content)
 
-    # write new_content to the post and whatnot
-    target_post["content"] = new_content
-    write_to_blogs(blogs_content)
+    # Write new_content to the post and whatnot
+    target_post["content"] = new_content; write_to_blogs(blogs_content)
 
     print("Successfully edited the post! Remember to commit your changes!")
 
 
 if len(sys.argv) == 3 and sys.argv[1] == "edit":
-    edit_post(sys.argv[2])
-    sys.exit(0)
+    edit_post(sys.argv[2]); sys.exit(0)
 
 given_file = sys.argv[1]
-
 
 if not os.path.exists(given_file):
     print(f"File {given_file} does not exist."); sys.exit(1)
@@ -111,65 +143,86 @@ if os.path.getsize(given_file) == 0:
 
 # if extension isn't .md
 # we let the user choose to keep going, however, because extensions are just a construct.
-if not Path(given_file).suffix == ".md":
-    print("Looks like you didn't pass in a markdown file."
+if not Path(given_file).suffix.lower() == ".md":
+    print("Looks like you didn't pass in a markdown file. "
           "Are you sure you want to use this file? File: ", given_file)
-    if input("Are you sure? [y/n] ") != "y":
-        sys.exit(1)
+    if input("Are you sure? [Y/n] ").strip().lower() not in agrees:
+        sys.exit(0)
 
 
-# markdown to html
+# Turn markdown into html
 def get_html(file):
-    return markdown.markdown(open(file).read())
+    with open(file, "r", encoding="utf-8") as f:
+        content = f.read()
+    return markdown.markdown(content)
 
 
-# if not being run in the right directory
-if not os.path.exists("blogs.json"):
-    print("Blogger is intended to be ran in the blogs directory."
-        "Please cd into that directory and then rerun Blogger.")
-
-
+# Generate an ID from a post's title.
+# This is especially needed so we don't have to ask the user for an ID
 def get_id_from_title(title):
-    return "-".join(title.lower().split())
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
 # gather information
 given_title = input("What would you like to title this post?\n~> ")
-# todo: add a way to skip this; attach no tags
-tags  = input("List the tags you would like to attach, separated by a comma.\n~> ")
+tags        = input("List the tags you would like to attach, separated by a comma (type 'n' to skip tags).\n~> ")
 
-# gather or source all data needed for a post
-date = date.today().strftime('%Y-%m-%d')
-post_id = get_id_from_title(given_title)
-content = get_html(given_file)
-tags = tags.split(",")
-tags = [tag.capitalize().strip() for tag in tags]
+if tags.lower() == "n":
+    tags = []
+else:
+    tags = [t.strip() for t in tags.split(",") if t.strip()]
+
+# Gather and source all data needed for a post
+post_date = date.today().strftime('%Y-%m-%d')
+post_id   = get_id_from_title(given_title)
+content   = get_html(given_file)
+
+# This is just a placeholder message for now
+# It's mostly fine inasmuch as this is such a rare case and nobody is psychotic enough to make a title only '!!!'
+if post_id == "":
+    print("Something went wrong when processing your post ID."); sys.exit(1)
+
+# Remove duplicates, although no same man would add duplicate tags.
+tags = list(dict.fromkeys(tags))
 
 post = {
     "id": post_id,
     "title": given_title,
-    "date": date,
+    "date": post_date,
     "tags": tags,
     "content": content
 }
 
-# read
 blogs_content = read_blogs()
+
+# TODO: we should just do this in a loop;
+#   It's stupid to throw away all of the other data just from one bad piece.
+if any(b["title"] == given_title for b in blogs_content["blogs"]):
+    print("A post already exists with that title. Please choose a different one.")
+    sys.exit(1)
 
 # append post to the blogs array
 blogs = blogs_content["blogs"]
 
-# check for a duplicate post
+# Check for a duplicate post
 if any(b["id"] == post_id for b in blogs):
     print("Looks like you're trying to upload a duplicate post.")
     print("A post with that ID already exists.")
     sys.exit(1)
 
+# Insert the post at the top
 blogs.insert(0, post)
 
-# write
 write_to_blogs(blogs_content)
 
+print("Successfully uploaded post!")
 
-print("Successfully uploaded post!"
-      "The next steps are to run `git add .`, `git commit -m 'added post'`, and `git push`")
+print("Would you like to run the needed git actions? [Y/n]")
+if input().strip().lower() in agrees:
+    run_git_actions(f"added post: {given_title}")
+    print("Successfully ran git actions! Your post should be live now.")
+else:
+    print(
+        f"Understood. The suggested next steps are to run",
+        f" `git add blogs.json`, `git commit -m 'added post: {given_title}'`, and `git push`"
+    )

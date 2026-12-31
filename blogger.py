@@ -163,8 +163,12 @@ def get_id_from_title(title):
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
+def get_title_from_filename(filename):
+    return filename.replace("-", " ").capitalize()
+
+
 # This will become the default title
-filename = Path(given_file).stem
+filename = get_title_from_filename(Path(given_file).stem)
 
 # gather information
 given_title = input(f"What would you like to title this post? (default: {filename})\n~> ")

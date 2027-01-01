@@ -214,12 +214,20 @@ if post_id == "":
 # Remove duplicates, although no same man would add duplicate tags.
 tags = list(dict.fromkeys(tags))
 
+# TODO: add an ENV to skip this; names are pretty permanent, thus they're quite fitting for an unchanging ENV variable.
+author_name = input("What is your name? (used for attribution)\n~> ")
+
+# Same deal as above — if you don't like the terse response, don't be a fucking prick.
+if author_name.strip() == "":
+    print("Please provide a name"); sys.exit(1)
+
 post = {
     "id": post_id,
     "title": given_title,
     "date": post_date,
     "tags": tags,
-    "content": content
+    "content": content,
+    "author": author_name
 }
 
 blogs_content = read_blogs()

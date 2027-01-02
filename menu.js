@@ -222,9 +222,12 @@ function init() {
             const postElement = document.createElement('div');
             postElement.className = 'blog-post';
 
+            const authors = blog.authors === undefined ?
+                'Pacsfury' : blog.authors.join(", ")
+
             postElement.innerHTML = `
                 <h1 class="blog-title">${blog.title || 'No title'}</h1>
-                <h3 class="blog-author">${blog.author || 'Pacsfury'}</h3>
+                <h3 class="blog-author">${authors}</h3>
                 <p class="blog-date">${blog.date || 'No date'}</p>
             `;
 
@@ -300,13 +303,16 @@ function init() {
 
         const content = document.createElement("iframe");
 
+        const authors = blog.authors === undefined ?
+            'Pacsfury' : blog.authors.join(", ")
+
         content.srcdoc = `
             <!DOCTYPE html>
             <html lang="en">
             <head>${iframeStyles}</head>
             <body>
                 <h1>${blog.title || 'No title'}</h1>
-                <h3>Written by ${blog.author || 'Pacsfury'}</h3>
+                <h3>Written by ${authors}</h3>
                 <br>
                 ${blog.content || ''}
             </body>
@@ -333,7 +339,7 @@ function init() {
         const posts = [...document.querySelectorAll('#blog-container .blog-post')]
 
         posts.forEach(post => {
-            const tagsText = post.querySelector('.blog-tags')?.textContent.toLowerCase() ?? ''
+            const tagsText  = post.querySelector('.blog-tags')?.textContent.toLowerCase() ?? ''
             const isMatch = tagsText.includes(tag)
 
             // display posts with a matching tag; hide others

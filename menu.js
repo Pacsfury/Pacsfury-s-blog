@@ -224,6 +224,7 @@ function init() {
 
             postElement.innerHTML = `
                 <h1 class="blog-title">${blog.title || 'No title'}</h1>
+                <h3 class="blog-author">${blog.author || 'Pacsfury'}</h3>
                 <p class="blog-date">${blog.date || 'No date'}</p>
             `;
 
@@ -301,10 +302,12 @@ function init() {
 
         content.srcdoc = `
             <!DOCTYPE html>
-            <html>
+            <html lang="en">
             <head>${iframeStyles}</head>
             <body>
                 <h1>${blog.title || 'No title'}</h1>
+                <h3>Written by ${blog.author || 'Pacsfury'}</h3>
+                <br>
                 ${blog.content || ''}
             </body>
             </html>

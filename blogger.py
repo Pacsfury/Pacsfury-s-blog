@@ -8,8 +8,11 @@ import tempfile
 from datetime import date
 from pathlib  import Path
 
-import markdown
-
+try:
+    import markdown
+except ModuleNotFoundError:
+    print("You must install the markdown package for Python.")
+    print("Try running: python3 -m pip install markdown")
 # If the user responds with any of these, they will be treated as a yes.
 agrees = ["y", "yes", '']
 
@@ -218,11 +221,14 @@ tags = list(dict.fromkeys(tags))
 # or you will be prompted for it.
 author_name = os.getenv("BLOGGER_AUTHOR", None)
 if author_name is None:
-    author_name = input("What is your name? (used for attribution)\n~> ")
+    author_name = input("What is your name? To add co-authors, use a comma (used for attribution)\n~> ")
 
     # Same deal as above — if you don't like the terse response, don't be a fucking prick.
     if author_name.strip() == "":
         print("Please provide a name"); sys.exit(1)
+
+authors = author_name.split(',')
+authors = [author.strip() for author in authors]
 
 post = {
     "id": post_id,
@@ -230,7 +236,7 @@ post = {
     "date": post_date,
     "tags": tags,
     "content": content,
-    "author": author_name
+    "authors": authors
 }
 
 blogs_content = read_blogs()
